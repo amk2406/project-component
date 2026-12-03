@@ -1,6 +1,6 @@
-# Include-html Web Component — Full Documentation (with Fixes)
+# Include-html Web Component
 
-A dependency-free, customizable Web Component that fetches external HTML and injects it into the page — the browser-side equivalent of Server-Side Includes. This document covers the repaired implementation, including every bug fix, the public API, and production notes.
+A dependency-free, customizable Web Component that fetches external HTML and injects it into the page — the browser-side equivalent of Server-Side Includes.
 
 ---
 
@@ -13,7 +13,7 @@ Table of Contents
 5. API Reference
    · Attributes
    · Events
-   · Slots (light-DOM)
+   · Slots (Light DOM)
    · Static Properties
    · Instance Properties
 6. The Repaired Source
@@ -28,7 +28,7 @@ Table of Contents
 10. Usage Examples
 11. Known Limitations
 12. Browser Support
-13. Migration Guide (from buggy version)
+13. Migration Guide
 14. License
 
 ---
@@ -42,7 +42,7 @@ include-html.js defines a custom element <include-html> that:
 3. fetch()es the file (with a shared cache).
 4. Injects the fetched HTML into the element.
 5. Fires include-html-loaded on success, include-html-error on failure.
-6. Shows a error state (with a Retry button) on failure.
+6. Shows an error state (with a Retry button) on failure.
 
 It is intended for:
 
@@ -77,7 +77,7 @@ It is intended for:
 <script type="module" src="public/script/include-html.js"></script>
 ```
 
-The file uses class static fields (static cache = new Map()), so it must run in a modern browser or a bundler that transpiles it. All evergreen browsers support it.
+The file uses class static fields (static cache = new Map()), so it must run in a modern browser or a bundler that transpiles it. All evergreen browsers support this.
 
 ---
 
@@ -142,7 +142,7 @@ cause Error The original thrown error object
 
 Fires exactly once per failed load (previously fired twice on HTTP errors).
 
-Slots (light-DOM)
+Slots (Light DOM)
 
 ```html
 <include-html src="src/home.html">
@@ -160,9 +160,9 @@ IncludeHtml.cache
 A Map<string, string> shared across all instances, keyed by src.
 
 ```js
-IncludeHtml.cache.clear();                                    // wipe
-IncludeHtml.cache.set('/p.html', '<p>Preloaded</p>');         // seed
-IncludeHtml.cache.has('/p.html');                             // check
+IncludeHtml.cache.clear();                            // wipe
+IncludeHtml.cache.set('/p.html', '<p>Preloaded</p>'); // seed
+IncludeHtml.cache.has('/p.html');                     // check
 ```
 
 The cache is per page load — it does not persist across navigations (unless you use a service worker or sessionStorage adapter).
@@ -285,7 +285,7 @@ customElements.define('include-html', IncludeHtml);
 
 7. Bug Fixes — Before & After
 
-# Bug in original Impact Fix
+# Bug in Original Impact Fix
 1 Class named Includetml Inconsistent API, easy to misspell Renamed to IncludeHtml
 2 static getobservedAttributes() (lowercase o) attributeChangedCallback never fired → dynamic src changes ignored Renamed to observedAttributes
 3 Includetml.cache.get('src') (string literal) Cache was write-only; every load re-fetched Changed to IncludeHtml.cache.get(src) + .has(src)
@@ -382,7 +382,7 @@ src/partials/error.html
 · role="alert", aria-live="assertive"
 · Fully keyboard accessible (:focus-visible ring)
 
-See the companion "Loading & Error partials" section for full markup and CSS.
+See the companion "Loading & Error Partials" section for full markup and CSS.
 
 ---
 
@@ -516,7 +516,7 @@ No polyfills needed for modern targets.
 
 ---
 
-13. Migration Guide (from buggy version)
+13. Migration Guide (from the Buggy Version)
 
 If you were using the original Includetml class, here's what to change:
 
