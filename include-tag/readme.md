@@ -1,4 +1,4 @@
-#Include-html Web Component — Full Documentation (with Fixes)
+# Include-html Web Component — Full Documentation (with Fixes)
 
 A dependency-free, customizable Web Component that fetches external HTML and injects it into the page — the browser-side equivalent of Server-Side Includes. This document covers the repaired implementation, including every bug fix, the public API, and production notes.
 
