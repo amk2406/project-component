@@ -55,14 +55,23 @@ It is intended for:
 2. Features
 
 · ✅ Declarative — <include-html src="…"> just works.
+
 · ✅ Shared cache — one Map across all instances, keyed by src.
+
 · ✅ Customizable loading/error states — via attributes or slotted children.
+
 · ✅ Slotted content survives — captured before innerHTML is overwritten (bug fixed).
+
 · ✅ Reactive src — changing src re-fetches (bug fixed: observedAttributes typo).
+
 · ✅ Cache actually works — reads use the src variable, not the string "src" (bug fixed).
+
 · ✅ One error event per failure — no double dispatch (bug fixed).
+
 · ✅ Consistent error payload — { error, status, cause } (bug fixed).
+
 · ✅ Race-condition safe — stale responses discarded via load token (bug fixed).
+
 · ✅ Zero dependencies — vanilla JS, one file.
 
 ---
