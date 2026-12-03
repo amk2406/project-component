@@ -1,77 +1,104 @@
-class Includetml extends HTMLElement {
-    //Shared cache for all instance
-    static cache = new Map()
-    static getobservedAttributes(){
+class IncludeHtml extends HTMLElement {
+    // Shared cache for all instances
+    static cache = new Map();
+
+    static get observedAttributes() {
         return ['src', 'loading', 'error'];
     }
-    connectedCallback(){
-        this.load()
+
+    connectedCallback() {
+        this.load();
     }
-    attributeChangedCallback(name, oldValue, newValue){
+
+    attributeChangedCallback(name, oldValue, newValue) {
         if (oldValue !== newValue && name === 'src') {
-            this.load()
+            this.load();
         }
     }
-    getContent(type){
-        //1 try slot first
-        const slotContent = this.querySelector(`[slot="${type}"]`)
+
+    getContent(type) {
+        // 1. Try slot first (read from a preserved reference, see _slotContent)
+        const slotContent = this._slotContent?.[type];
         if (slotContent) {
-            return slotContent.innerHTML
+            return slotContent;
         }
-        //2 fall back to attribute
+        // 2. Fall back to attribute
         const attrContent = this.getAttribute(type);
         if (attrContent) {
-            return attrContent
+            return attrContent;
         }
-        //3 default
+        // 3. Default
         if (type === 'loading') {
             return 'Loading...';
         }
         if (type === 'error') {
-            return `<div style='color:red;'>Failed to load content</div>`;
+            return `<div style="color:red;">Failed to load content</div>`;
         }
-        return
+        return '';
     }
+
+    // Capture slotted content BEFORE we overwrite innerHTML
+    _captureSlots() {
+        if (this._slotContent) return; // already captured
+        this._slotContent = {};
+        for (const type of ['loading', 'error']) {
+            const el = this.querySelector(`[slot="${type}"]`);
+            if (el) {
+                this._slotContent[type] = el.innerHTML;
+            }
+        }
+    }
+
     async load() {
-        const src = this.getAttribute('src')
+        const src = this.getAttribute('src');
         if (!src) return;
-        
-        //show loading state
+
+        // Capture slotted content first, then show loading state
+        this._captureSlots();
         this.innerHTML = this.getContent('loading');
 
         try {
-            let html
+            let html;
 
-            //check cache first
-            if (Includetml.cache.get(src)) {
-                html = Includetml.cache.get('src');
+            // Check cache first (fixed: use the `src` variable, not the string 'src')
+            if (IncludeHtml.cache.has(src)) {
+                html = IncludeHtml.cache.get(src);
             } else {
-                const respond = await fetch(src);
-                if (!respond.ok) {
-                    this.dispatchEvent(new CustomEvent('include-html-error', {
-                    detail: { error: `Error loading html from ${src}`, status: respond.status},
-                    bubbles: true
-                }))
-                    throw new Error(`HTTP Error: ${respond.status}`)
+                const response = await fetch(src);
+                if (!response.ok) {
+                    // Throw a tagged error so the catch block knows it already dispatched
+                    const err = new Error(`HTTP Error: ${response.status}`);
+                    err.alreadyDispatched = true;
+                    err.status = response.status;
+                    throw err;
                 }
-                html = await respond.text();
+                html = await response.text();
 
-                //save to cache
-                Includetml.cache.set(src, html)
+                // Save to cache
+                IncludeHtml.cache.set(src, html);
             }
-            this.innerHTML = html
+
+            this.innerHTML = html;
             this.dispatchEvent(new CustomEvent('include-html-loaded', {
-                detail: {src},
+                detail: { src },
                 bubbles: true
-            }))
+            }));
         } catch (error) {
-            this.dispatchEvent(new CustomEvent('include-html-error', {
-                detail: { error: `Error loading html from ${src}`, status: error.stack},
-                bubbles: true
-            }))
+            // Only dispatch once (HTTP errors already dispatched above)
+            if (!error.alreadyDispatched) {
+                this.dispatchEvent(new CustomEvent('include-html-error', {
+                    detail: {
+                        error: `Error loading html from ${src}`,
+                        status: error.status ?? null,
+                        cause: error
+                    },
+                    bubbles: true
+                }));
+            }
             console.error(error);
-            this.innerHTML = this.getContent('error')
+            this.innerHTML = this.getContent('error');
         }
     }
 }
-customElements.define('include-html', Includetml)
+
+customElements.define('include-html', IncludeHtml);
