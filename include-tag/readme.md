@@ -296,14 +296,23 @@ customElements.define('include-html', IncludeHtml);
 
 # Bug in Original Impact Fix
 1 Class named Includetml Inconsistent API, easy to misspell Renamed to IncludeHtml
+
 2 static getobservedAttributes() (lowercase o) attributeChangedCallback never fired → dynamic src changes ignored Renamed to observedAttributes
+
 3 Includetml.cache.get('src') (string literal) Cache was write-only; every load re-fetched Changed to IncludeHtml.cache.get(src) + .has(src)
+
 4 this.innerHTML = loading wiped slotted children [slot="error"] never found afterwards → error state fell back to red default Added _captureSlots() before overwrite; getContent reads _slotContent
+
 5 Error event dispatched in !response.ok and catch Two include-html-error events per HTTP failure Tagged error (alreadyDispatched), catch skips re-dispatch
+
 6 status was HTTP number in one path, error.stack string in the other Inconsistent event payload status: error.status ?? null; raw error exposed as detail.cause
+
 7 respond variable name typo Confusing code Renamed to response
+
 8 getContent() could return undefined innerHTML = undefined → string "undefined" Returns ''
+
 9 No race guard Fast tab clicks → last-response-wins (wrong page) _loadToken increments per load; stale responses discarded
+
 10 Error object not exposed Hard to debug detail.cause contains the original error
 
 ---
